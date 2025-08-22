@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali Afzalaghaeinaeini - Robotics Software Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Cool Slate" - A professional and modern palette using slate grays, a calm blue for accents, and a light off-white background for a clean, tech-focused feel. -->
+    <!-- Application Structure Plan: The SPA is designed as a personal branding showcase. It starts with a strong "Hero" section containing the professional summary. A sticky navigation bar allows easy access to thematic sections: "Skills Dashboard," "Career Journey," and "Project Showcase." This structure allows non-linear exploration, enabling a recruiter to jump directly to the most relevant information. The "Skills Dashboard" uses an interactive chart to visually quantify expertise, which is more engaging than a static list. The "Career Journey" is a vertical timeline, a highly intuitive way to present chronological experience. "Projects" are presented as interactive cards that reveal more details on click, keeping the initial view clean. This design prioritizes scannability and interactive discovery over a passive, linear read. -->
+    <!-- Visualization & Content Choices: 
+        - Professional Summary -> Inform -> Hero Text Block -> Static -> Justification: Immediately establishes expertise and career focus.
+        - Skills -> Compare/Inform -> Interactive Radar Chart (Chart.js) -> Hover for details -> Justification: Visually represents the multidimensional nature of robotics skills, making it more impactful than a simple list. Allows for quick comparison of strengths in different domains.
+        - Professional Experience -> Change/Inform -> Vertical Timeline (HTML/CSS) -> Click to expand details -> Justification: Intuitively shows career progression and growth over time. Click-to-expand keeps the timeline clean and prevents information overload.
+        - Key Projects -> Organize/Inform -> Interactive Cards (HTML/CSS/JS) -> Click to reveal details -> Justification: Organizes distinct projects cleanly. The "click to reveal" interaction encourages user engagement and allows for detailed descriptions without cluttering the main view.
+        - Education -> Inform -> Simple Text Section -> Static -> Justification: Standard, clear presentation for academic credentials.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+        .timeline-item {
+            border-left: 3px solid #dee2e6;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -10.5px;
+            top: 28px;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #f8f9fa;
+            border: 3px solid #007bff;
+            border-radius: 50%;
+        }
+        .project-card .details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.7s ease-in-out;
+        }
+        .project-card.open .details {
+            max-height: 500px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold text-gray-800">
+                Ali Afzalaghaeinaeini
+            </div>
+            <div class="hidden md:flex space-x-8">
+                <a href="#skills" class="nav-link font-medium text-gray-600 pb-1">Skills</a>
+                <a href="#experience" class="nav-link font-medium text-gray-600 pb-1">Experience</a>
+                <a href="#projects" class="nav-link font-medium text-gray-600 pb-1">Projects</a>
+                <a href="#education" class="nav-link font-medium text-gray-600 pb-1">Education</a>
+            </div>
+            <div class="md:hidden">
+                <button id="menu-btn" class="text-gray-600 focus:outline-none">
+                    <span class="text-2xl">&#9776;</span>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="md:hidden hidden px-6 pb-4">
+             <a href="#skills" class="block py-2 text-gray-600">Skills</a>
+             <a href="#experience" class="block py-2 text-gray-600">Experience</a>
+             <a href="#projects" class="block py-2 text-gray-600">Projects</a>
+             <a href="#education" class="block py-2 text-gray-600">Education</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="hero" class="text-center mb-20">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Robotics Software Engineer</h1>
+            <p class="max-w-3xl mx-auto text-lg text-gray-700">
+                A results-driven engineer with 5+ years of experience architecting and deploying safety-critical software for commercial autonomous vehicles. Expertise in the full development lifecycle, from requirements definition and design to implementation and field testing. Proven ability to deliver robust, real-time robotics solutions using modern C++ and ROS2, with a deep focus on perception, state estimation, and control systems.
+            </p>
+        </section>
+
+        <section id="skills" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-gray-900">Skills Dashboard</h2>
+            <p class="text-center text-gray-600 mb-10">This chart provides a visual representation of my core competencies across key robotics domains. Hover over a point to see the specific skill area.</p>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="chart-container">
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="experience" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-10 text-gray-900">Career Journey</h2>
+            <div class="relative">
+                <div class="space-y-12">
+                    <div class="relative pl-8 sm:pl-12 py-4 timeline-item">
+                        <div class="timeline-dot"></div>
+                        <p class="text-sm font-medium text-gray-500">Oct 2022 – Present</p>
+                        <h3 class="text-xl font-bold text-gray-800 mt-1">Intermediate Software Developer, Robotics</h3>
+                        <p class="font-medium text-gray-600 mb-3">PTx Trimble | Winnipeg, MB</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li>Architected and deployed a full-lifecycle extrinsic camera-LiDAR calibration system using C++ and ROS2, a critical component that reduced sensor setup time by over 40%.</li>
+                            <li>Optimized critical perception and control modules by migrating them from Python to C++, resulting in a 35% improvement in real-time execution speed.</li>
+                            <li>Engineered a robust sensor fusion algorithm to detect and estimate the 3D pose of humans around machinery, directly enhancing operational safety.</li>
+                            <li>Led the design and implementation of a mission persistence feature for autonomous vehicles, increasing operational uptime and resilience.</li>
+                        </ul>
+                    </div>
+                    <div class="relative pl-8 sm:pl-12 py-4 timeline-item">
+                        <div class="timeline-dot"></div>
+                        <p class="text-sm font-medium text-gray-500">Sep 2018 – Aug 2020</p>
+                        <h3 class="text-xl font-bold text-gray-800 mt-1">Robotics Engineer</h3>
+                        <p class="font-medium text-gray-600 mb-3">FUM Center of Advanced Rehabilitation and Robotics Research | Mashhad, Iran</p>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                            <li>Simulated and validated parallel robot kinematics and dynamics using MATLAB/Simulink, confirming specifications which reduced physical prototyping cycles by 30%.</li>
+                            <li>Proposed and developed proof-of-concept simulations for automated industrial solutions using DELMIA, demonstrating feasibility for new robotics applications.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="mb-20 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-2 text-gray-900">Project Showcase</h2>
+            <p class="text-center text-gray-600 mb-10">Explore my key projects. Click on any card to expand and see more details about the technical challenges and solutions.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="project-card bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800">De-Noise Filtering for LiDAR</h3>
+                        <p class="text-sm font-medium text-blue-600 mb-2">Master's Thesis</p>
+                        <p class="text-gray-600">Engineered novel algorithms to ensure robust LiDAR perception in harsh, dusty environments—a common challenge in off-road and aerial autonomy.</p>
+                        <div class="details mt-4">
+                            <p class="font-semibold text-gray-700 mb-2">Technical Details:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                <li>Developed and benchmarked algorithms in C++ and Python.</li>
+                                <li>Leveraged Statistical Outlier Removal (SOR), Radius Outlier Removal (ROR), and Random Forest (RF) classifiers.</li>
+                                <li>Conducted rigorous experimental tests with real-world data to evaluate performance, delivering a comparative study to identify the optimal solution.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="project-card bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-800">Full Autonomous Vehicle Software Stack</h3>
+                        <p class="text-sm font-medium text-blue-600 mb-2">Udacity Nanodegree</p>
+                        <p class="text-gray-600">Built and integrated a comprehensive autonomous vehicle software stack from the ground up, implementing key modules for an end-to-end system.</p>
+                        <div class="details mt-4">
+                            <p class="font-semibold text-gray-700 mb-2">Technical Details:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                <li>Implemented modules for sensor fusion (Kalman Filters), perception, localization, and motion planning using C++ and Python.</li>
+                                <li>Developed and tested Advanced Driver-Assistance Systems (ADAS) features like object detection and tracking.</li>
+                                <li>Validated the entire stack within the high-fidelity Carla simulator.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="education" class="scroll-mt-20">
+            <h2 class="text-3xl font-bold text-center mb-10 text-gray-900">Education</h2>
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+                <div class="mb-6">
+                    <p class="text-sm font-medium text-gray-500">2022</p>
+                    <h3 class="text-xl font-bold text-gray-800">Master of Science, Mechanical Engineering</h3>
+                    <p class="font-medium text-gray-600">Ontario Tech University | Oshawa, ON</p>
+                    <p class="text-sm text-gray-500 mt-1 italic">Thesis: Design of Dust-Filtering Algorithms for LiDAR Sensors in Off-Road Vehicles Using AI and Non-AI Methods</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">2019</p>
+                    <h3 class="text-xl font-bold text-gray-800">Bachelor of Science, Mechanical Engineering</h3>
+                    <p class="font-medium text-gray-600">Ferdowsi University of Mashhad | Mashhad, Iran</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p class="text-2xl font-bold mb-2">Contact Me</p>
+            <p class="mb-4">Feel free to reach out for collaboration or inquiries.</p>
+            <div class="flex justify-center items-center space-x-6 text-lg">
+                <a href="mailto:ali.afzal9697@gmail.com" class="hover:text-blue-400 transition-colors">ali.afzal9697@gmail.com</a>
+                <span>&bull;</span>
+                <a href="https://www.linkedin.com/in/aliafzal9697" target="_blank" rel="noopener noreferrer" class="hover:text-blue-400 transition-colors">LinkedIn</a>
+                <span>&bull;</span>
+                <span>(437) 231-3344</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const skillsChartCtx = document.getElementById('skillsChart').getContext('2d');
+            const skillsData = {
+                labels: [
+                    'C++ Development', 
+                    'Perception', 
+                    'Control Systems', 
+                    'ROS/ROS2 Ecosystem', 
+                    'Sensor Fusion', 
+                    'System Architecture'
+                ],
+                datasets: [{
+                    label: 'Proficiency',
+                    data: [90, 85, 80, 95, 88, 82],
+                    backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                    borderColor: 'rgba(0, 123, 255, 1)',
+                    pointBackgroundColor: 'rgba(0, 123, 255, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(0, 123, 255, 1)'
+                }]
+            };
+            const skillsChartConfig = {
+                type: 'radar',
+                data: skillsData,
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: '#e9ecef'
+                            },
+                            grid: {
+                                color: '#e9ecef'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 14,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#495057'
+                            },
+                            ticks: {
+                                backdropColor: '#f8f9fa',
+                                color: '#6c757d',
+                                stepSize: 20
+                            },
+                            min: 0,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.formattedValue}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            new Chart(skillsChartCtx, skillsChartConfig);
+
+            const projectCards = document.querySelectorAll('.project-card');
+            projectCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('open');
+                });
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    mobileMenu.classList.add('hidden');
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
